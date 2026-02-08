@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docs
+  namespace: ai-agents
+  labels:
+    app: docs
+    role: docs
+    app.kubernetes.io/part-of: maestro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: docs
+  template:
+    metadata:
+      labels:
+        app: docs
+        role: docs
+    spec:
+      containers:
+        - name: docs
+          image: ai-agent-docs:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: ANTHROPIC_API_KEY
+                  optional: true
+            - name: CLAUDE_CODE_OAUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: CLAUDE_CODE_OAUTH_TOKEN
+                  optional: true
+            - name: ANTHROPIC_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: ANTHROPIC_AUTH_TOKEN
+                  optional: true
+            - name: REDIS_HOST
+              value: "redis"
+            - name: WORKER_ID
+              value: "docs"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          volumeMounts:
+            - name: shared
+              mountPath: /shared
+      volumes:
+        - name: shared
+          persistentVolumeClaim:
+            claimName: shared-workspace

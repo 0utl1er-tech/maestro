@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discord-notifier
+  namespace: ai-agents
+  labels:
+    app: discord-notifier
+    role: notifier
+    app.kubernetes.io/part-of: maestro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: discord-notifier
+  template:
+    metadata:
+      labels:
+        app: discord-notifier
+        role: notifier
+    spec:
+      containers:
+        - name: notifier
+          image: ai-agent-discord:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DISCORD_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: discord-credentials
+                  key: DISCORD_BOT_TOKEN
+            - name: DISCORD_GUILD_ID
+              valueFrom:
+                secretKeyRef:
+                  name: discord-credentials
+                  key: DISCORD_GUILD_ID
+            - name: REDIS_HOST
+              value: "redis"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

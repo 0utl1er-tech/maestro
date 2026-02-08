@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shared-workspace
+  namespace: ai-agents
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nfs  # Change to your cluster's RWX-capable storage class
+  resources:
+    requests:
+      storage: 10Gi

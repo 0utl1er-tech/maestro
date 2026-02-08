@@ -1,0 +1,131 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coder-1
+  namespace: ai-agents
+  labels:
+    app: coder-1
+    role: coder
+    app.kubernetes.io/part-of: maestro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: coder-1
+  template:
+    metadata:
+      labels:
+        app: coder-1
+        role: coder
+    spec:
+      containers:
+        - name: coder
+          image: ai-agent-coder:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: ANTHROPIC_API_KEY
+                  optional: true
+            - name: CLAUDE_CODE_OAUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: CLAUDE_CODE_OAUTH_TOKEN
+                  optional: true
+            - name: ANTHROPIC_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: ANTHROPIC_AUTH_TOKEN
+                  optional: true
+            - name: REDIS_HOST
+              value: "redis"
+            - name: WORKER_ID
+              value: "coder-1"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          volumeMounts:
+            - name: shared
+              mountPath: /shared
+            - name: workspace
+              mountPath: /workspace
+      volumes:
+        - name: shared
+          persistentVolumeClaim:
+            claimName: shared-workspace
+        - name: workspace
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coder-2
+  namespace: ai-agents
+  labels:
+    app: coder-2
+    role: coder
+    app.kubernetes.io/part-of: maestro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: coder-2
+  template:
+    metadata:
+      labels:
+        app: coder-2
+        role: coder
+    spec:
+      containers:
+        - name: coder
+          image: ai-agent-coder:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: ANTHROPIC_API_KEY
+                  optional: true
+            - name: CLAUDE_CODE_OAUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: CLAUDE_CODE_OAUTH_TOKEN
+                  optional: true
+            - name: ANTHROPIC_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: claude-credentials
+                  key: ANTHROPIC_AUTH_TOKEN
+                  optional: true
+            - name: REDIS_HOST
+              value: "redis"
+            - name: WORKER_ID
+              value: "coder-2"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          volumeMounts:
+            - name: shared
+              mountPath: /shared
+            - name: workspace
+              mountPath: /workspace
+      volumes:
+        - name: shared
+          persistentVolumeClaim:
+            claimName: shared-workspace
+        - name: workspace
+          emptyDir: {}
